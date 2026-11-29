@@ -1,0 +1,9 @@
+00:00 +0: loading C:/Users/Pichau/Desktop/facul/learning_flutter/N3/n3e2/test/item_service_test.dart
+00:00 +0: C:/Users/Pichau/Desktop/facul/learning_flutter/N3/n3e2/test/item_service_test.dart: SQLite em arquivo preserva três músicas após fechar e reabrir a conexão
+00:00 +1: C:/Users/Pichau/Desktop/facul/learning_flutter/N3/n3e2/test/item_service_test.dart: atualização e exclusão por ID persistem sem alterar outro registro
+00:00 +2: C:/Users/Pichau/Desktop/facul/learning_flutter/N3/n3e2/test/item_service_test.dart: constraints recusam nome vazio e status inválido
+00:00 +3: C:/Users/Pichau/Desktop/facul/learning_flutter/N3/n3e2/test/item_service_test.dart: operações em ID inexistente não retornam sucesso
+00:00 +4: C:/Users/Pichau/Desktop/facul/learning_flutter/N3/n3e2/test/widget_test.dart: carregamento, erro, nova tentativa e lista vazia
+00:01 +5: C:/Users/Pichau/Desktop/facul/learning_flutter/N3/n3e2/test/widget_test.dart: validação e erro de gravação preservam o formulário
+00:01 +6: C:/Users/Pichau/Desktop/facul/learning_flutter/N3/n3e2/test/widget_test.dart: pesquisa por nome e confirmação antes de excluir
+00:02 +7: All tests passed!

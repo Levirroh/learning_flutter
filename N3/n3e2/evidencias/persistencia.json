@@ -1,0 +1,60 @@
+{
+  "date": "2026-11-29T10:04:45.124893-03:00",
+  "device": "Pixel_8 / emulator-5554 / Android",
+  "package": "br.edu.faculdade.n3e2",
+  "offline_settings": {
+    "wifi_on": "0",
+    "mobile_data": "0"
+  },
+  "pid_before": "9898",
+  "process_absent_after_force_stop": true,
+  "pid_after": "9984",
+  "before": [
+    {
+      "id": 1,
+      "name": "Tempo Perdido",
+      "category": "Rock",
+      "description": "Legião Urbana - Dois (1986)",
+      "status": "Quero ouvir"
+    },
+    {
+      "id": 2,
+      "name": "Oceano",
+      "category": "MPB",
+      "description": "Djavan - Djavan (1989)",
+      "status": "Quero ouvir"
+    },
+    {
+      "id": 3,
+      "name": "Velha Infância",
+      "category": "MPB",
+      "description": "Tribalistas - uma das minhas favoritas",
+      "status": "Ouvida"
+    }
+  ],
+  "after": [
+    {
+      "id": 1,
+      "name": "Tempo Perdido",
+      "category": "Rock",
+      "description": "Legião Urbana - Dois (1986)",
+      "status": "Quero ouvir"
+    },
+    {
+      "id": 2,
+      "name": "Oceano",
+      "category": "MPB",
+      "description": "Djavan - Djavan (1989)",
+      "status": "Quero ouvir"
+    },
+    {
+      "id": 3,
+      "name": "Velha Infância",
+      "category": "MPB",
+      "description": "Tribalistas - uma das minhas favoritas",
+      "status": "Ouvida"
+    }
+  ],
+  "all_columns_equal": true,
+  "integrity_check": "ok"
+}

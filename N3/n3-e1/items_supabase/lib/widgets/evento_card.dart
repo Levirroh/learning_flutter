@@ -7,12 +7,14 @@ class ItemCard extends StatelessWidget {
     required this.item,
     required this.onEdit,
     required this.onDelete,
+    this.isLoading = false,
   });
 
   final VoidCallback onEdit;
   final VoidCallback onDelete;
 
   final Item item;
+  final bool isLoading;
 
   @override
   Widget build(BuildContext context) {
@@ -21,25 +23,18 @@ class ItemCard extends StatelessWidget {
         child: Column(
           mainAxisSize: .min,
           children: <Widget>[
-            ListTile(
-              leading: const Icon(Icons.album),
-              title: Text(item.name),
-            ),
+            ListTile(leading: const Icon(Icons.album), title: Text(item.name)),
             Row(
               mainAxisAlignment: .end,
               children: <Widget>[
                 TextButton(
-                  child: const Text('BUY TICKETS'),
-                  onPressed: () {
-                    /* ... */
-                  },
+                  onPressed: isLoading ? null : onEdit,
+                  child: const Text('Editar'),
                 ),
                 const SizedBox(width: 8),
                 TextButton(
-                  child: const Text('LISTEN'),
-                  onPressed: () {
-                    /* ... */
-                  },
+                  onPressed: isLoading ? null : onDelete,
+                  child: const Text('Excluir'),
                 ),
                 const SizedBox(width: 8),
               ],

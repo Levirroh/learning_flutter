@@ -1,6 +1,4 @@
-
 import 'package:flutter/material.dart';
-import 'package:items_supabase/pages/items_page.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 class LoginPage extends StatefulWidget {
@@ -27,9 +25,9 @@ class _LoginPageState extends State<LoginPage> {
   }
 
   void _mostrarMensagem(String mensagem) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(mensagem)),
-    );
+    ScaffoldMessenger.of(context).hideCurrentSnackBar();
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(mensagem)));
   }
 
   bool _validarCampos() {
@@ -49,14 +47,6 @@ class _LoginPageState extends State<LoginPage> {
     return true;
   }
 
-  void _abrirLista(String email) {
-    Navigator.of(context).pushReplacement(
-      MaterialPageRoute<void>(
-        builder: (_) => ItemsPage(email: email),
-      ),
-    );
-  }
-
   Future<void> _entrar() async {
     if (_isLoading || !_validarCampos()) return;
 
@@ -73,9 +63,7 @@ class _LoginPageState extends State<LoginPage> {
 
       if (!mounted) return;
 
-      if (response.session != null) {
-        _abrirLista(response.user?.email ?? email);
-      } else {
+      if (response.session == null) {
         _mostrarMensagem('Não foi possível iniciar a sessão.');
       }
     } on AuthException catch (error) {
@@ -113,14 +101,9 @@ class _LoginPageState extends State<LoginPage> {
 
       if (!mounted) return;
 
-      if (response.session != null) {
-        // Cadastro realizado com sessão ativa.
-        _abrirLista(response.user?.email ?? email);
-      } else {
+      if (response.session == null) {
         // Pode ser necessário confirmar o e-mail.
-        _mostrarMensagem(
-          'Verifique seu e-mail para confirmar o cadastro.',
-        );
+        _mostrarMensagem('Verifique seu e-mail para confirmar o cadastro.');
 
         _passwordController.clear();
 
@@ -156,9 +139,7 @@ class _LoginPageState extends State<LoginPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: Text(_isLogin ? 'Entrar' : 'Criar conta'),
-      ),
+      appBar: AppBar(title: Text(_isLogin ? 'Entrar' : 'Criar conta')),
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
@@ -169,10 +150,7 @@ class _LoginPageState extends State<LoginPage> {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(
-                      Icons.account_circle_outlined,
-                      size: 72,
-                    ),
+                    const Icon(Icons.account_circle_outlined, size: 72),
 
                     const SizedBox(height: 16),
 
@@ -250,9 +228,7 @@ class _LoginPageState extends State<LoginPage> {
                             ? null
                             : (_isLogin ? _entrar : _signUp),
                         child: Padding(
-                          padding: const EdgeInsets.symmetric(
-                            vertical: 12,
-                          ),
+                          padding: const EdgeInsets.symmetric(vertical: 12),
                           child: _isLoading
                               ? const SizedBox(
                                   height: 20,
@@ -261,9 +237,7 @@ class _LoginPageState extends State<LoginPage> {
                                     strokeWidth: 2,
                                   ),
                                 )
-                              : Text(
-                                  _isLogin ? 'Entrar' : 'Criar conta',
-                                ),
+                              : Text(_isLogin ? 'Entrar' : 'Criar conta'),
                         ),
                       ),
                     ),

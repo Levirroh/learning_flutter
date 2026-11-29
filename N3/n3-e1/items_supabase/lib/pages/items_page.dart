@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:items_supabase/models/item.dart';
 import 'package:items_supabase/pages/new_item_page.dart';
+import 'package:items_supabase/services/item_service.dart';
 import 'package:items_supabase/widgets/evento_card.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 class ItemsPage extends StatefulWidget {
   const ItemsPage({super.key, required this.email});
-
   final String email;
 
   @override
@@ -15,10 +15,11 @@ class ItemsPage extends StatefulWidget {
 
 class _ItemsPageState extends State<ItemsPage> {
   List<Item> items = [];
-
   final supabase = Supabase.instance.client;
-
-  late final user = supabase.auth.currentUser;
+  final _itemService = ItemService();
+  bool _isLoading = false;
+  bool _isBusy = false;
+  String? _error;
 
   @override
   void initState() {
@@ -26,73 +27,157 @@ class _ItemsPageState extends State<ItemsPage> {
     _loadItems();
   }
 
-  Future<void> _loadItems() async {
-    final response = await supabase
-        .from('items')
-        .select('id, name, user_id, created_at')
-        .eq('user_id', user!.id)
-        .order('created_at', ascending: false);
-
-    if (!mounted) return;
-
-    setState(() {
-      items = response.map((row) => Item.fromJson(row)).toList();
-    });
+  void _mostrarMensagem(String mensagem) {
+    ScaffoldMessenger.of(context).hideCurrentSnackBar();
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(mensagem)));
   }
 
-  Future<void> _addItem() async {
-    final item = await Navigator.push<Item>(
+  Future<void> _loadItems() async {
+    if (_isLoading || _isBusy) return;
+    setState(() {
+      _isLoading = true;
+      _error = null;
+    });
+    try {
+      final response = await _itemService.loadItems();
+      if (!mounted) return;
+      setState(() => items = response);
+    } catch (error) {
+      if (!mounted) return;
+      setState(
+        () => _error = 'Não foi possível carregar os itens. Verifique a conexão e as permissões.',
+      );
+    } finally {
+      if (mounted) setState(() => _isLoading = false);
+    }
+  }
+
+  Future<void> _addItem() => _openForm();
+  Future<void> _editItem(Item item) => _openForm(item);
+
+  Future<void> _openForm([Item? item]) async {
+    if (_isBusy || _isLoading) return;
+    setState(() => _isBusy = true);
+    final savedItem = await Navigator.push<Item>(
       context,
       MaterialPageRoute<Item>(
-        builder: (_) => const ItemFormPageState(isEdit: false),
+        builder: (_) => ItemFormPageState(item: item, isEdit: item != null),
       ),
     );
-    if (!mounted || item == null) return;
-    ScaffoldMessenger.of(context)
-        .showSnackBar(SnackBar(content: Text('${item.name} cadastrado.')));
-    _saveAddItem(item);
+    if (!mounted) return;
+    setState(() {
+      _isBusy = false;
+      if (savedItem == null) return;
+      if (item == null) {
+        items.insert(0, savedItem);
+      } else {
+        final index = items.indexWhere((row) => row.id == savedItem.id);
+        if (index != -1) items[index] = savedItem;
+      }
+    });
+    if (savedItem != null) {
+      _mostrarMensagem(
+        '${savedItem.name} ${item == null ? 'cadastrado' : 'atualizado'}.',
+      );
+    }
   }
 
-  Future<void> _saveAddItem(Item item) async {
-    final response = await supabase
-        .from('items')
-        .insert({'name': item.name, 'user_id': user!.id})
-        .select()
-        .single();
+  Future<void> _deleteItem(Item item) async {
+    if (_isBusy || _isLoading) return;
+    setState(() => _isBusy = true);
+    try {
+      await _itemService.deleteItem(item);
+      if (!mounted) return;
+      setState(() => items.removeWhere((row) => row.id == item.id));
+      _mostrarMensagem('${item.name} excluído.');
+    } catch (error) {
+      if (!mounted) return;
+      _mostrarMensagem(
+        'Não foi possível excluir o item. Verifique a conexão e as permissões.',
+      );
+    } finally {
+      if (mounted) setState(() => _isBusy = false);
+    }
+  }
 
-    if (!mounted) return;
-
-    setState(() {
-      items.insert(0, Item.fromJson(response));
-    });
+  Future<void> _sair() async {
+    if (_isBusy || _isLoading) return;
+    setState(() => _isBusy = true);
+    try {
+      await supabase.auth.signOut();
+    } catch (error) {
+      if (!mounted) return;
+      _mostrarMensagem('Não foi possível sair. Tente novamente.');
+    } finally {
+      if (mounted) setState(() => _isBusy = false);
+    }
   }
 
   @override
   Widget build(BuildContext context) {
+    final disabled = _isLoading || _isBusy;
     return Scaffold(
-      appBar: AppBar(title: const Text('Lista de itens')),
+      appBar: AppBar(
+        title: const Text('Lista de itens'),
+        actions: [
+          IconButton(
+            onPressed: disabled ? null : _loadItems,
+            icon: const Icon(Icons.refresh),
+            tooltip: 'Atualizar',
+          ),
+          IconButton(
+            onPressed: disabled ? null : _sair,
+            icon: const Icon(Icons.logout),
+            tooltip: 'Sair',
+          ),
+        ],
+      ),
       floatingActionButton: FloatingActionButton.extended(
-        onPressed: _addItem,
+        onPressed: disabled ? null : _addItem,
         icon: const Icon(Icons.add),
-        label: const Text('Novo evento'),
+        label: const Text('Novo item'),
       ),
       body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            children: items.map((item) {
-              return ItemCard(
-                item: Item(
-                  name: item.name,
-                  id: item.id,
-                  userId: item.userId,
-                  createdAt: item.createdAt,
+        child: Column(
+          children: [
+            if (disabled) const LinearProgressIndicator(),
+            if (_error != null)
+              Padding(
+                padding: const EdgeInsets.all(24),
+                child: Column(
+                  children: [
+                    Text(_error!),
+                    TextButton(
+                      onPressed: disabled ? null : _loadItems,
+                      child: const Text('Tentar novamente'),
+                    ),
+                  ],
                 ),
-                onEdit: () {},
-                onDelete: () {},
-              );
-            }).toList(),
-          ),
+              ),
+            Expanded(
+              child: items.isEmpty
+                  ? Center(
+                      child: Text(
+                        _isLoading
+                            ? 'Carregando itens...'
+                            : _error == null
+                            ? 'Nenhum item cadastrado.'
+                            : '',
+                      ),
+                    )
+                  : ListView.builder(
+                      padding: const EdgeInsets.fromLTRB(24, 24, 24, 96),
+                      itemCount: items.length,
+                      itemBuilder: (context, index) => ItemCard(
+                        item: items[index],
+                        isLoading: disabled,
+                        onEdit: () => _editItem(items[index]),
+                        onDelete: () => _deleteItem(items[index]),
+                      ),
+                    ),
+            ),
+          ],
         ),
       ),
     );
