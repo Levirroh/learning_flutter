@@ -1,5 +1,4 @@
 # Miscellaneous
-supabase_config.json
 .env
 .env.*
 *.class

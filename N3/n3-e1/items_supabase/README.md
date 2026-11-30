@@ -7,7 +7,9 @@ ItemFormPageState e card existentes. O serviço ItemService concentra o CRUD.
 
 Preserve seu supabase_config.json local com SUPABASE_URL e
 SUPABASE_PUBLISHABLE_KEY (somente chave publicável, nunca secret/service_role).
-O arquivo está no .gitignore; não adicioná-lo à força ao Git.
+
+(obs: O projeto pode ser iniciado com flutter run, o abaixo é para caso queira um arquivo específico.)
+
 
 ```powershell
 flutter pub get

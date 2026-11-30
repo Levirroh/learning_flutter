@@ -1,4 +1,7 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:items_supabase/pages/login_page.dart';
 import 'package:items_supabase/pages/items_page.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -6,9 +9,13 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
+  final configFile = await rootBundle.loadString('supabase_config.json');
+
+  final config = jsonDecode(configFile) as Map<String, dynamic>;
+
   await Supabase.initialize(
-    url: const String.fromEnvironment('SUPABASE_URL'),
-    publishableKey: const String.fromEnvironment('SUPABASE_PUBLISHABLE_KEY'),
+    url: config['SUPABASE_URL'] as String,
+    publishableKey: config['SUPABASE_PUBLISHABLE_KEY'] as String,
   );
 
   runApp(const MyApp());
